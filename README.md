@@ -15,6 +15,8 @@
   <a href="https://github.com/edusclol/ben10-aniquilargh-releases/wiki">📖 Wiki / como jogar</a>
   &nbsp;•&nbsp;
   <a href="https://github.com/edusclol/ben10-aniquilargh-releases/issues">🐛 Reportar bug</a>
+  &nbsp;•&nbsp;
+  <a href="https://discord.gg/xGeTMvAp3q"><strong>💬 Discord da comunidade</strong></a>
 </p>
 
 > **Projeto de fã, sem afiliação oficial.** Ben 10 pertence aos seus respectivos detentores.
@@ -100,6 +102,18 @@ No online você monta equipe com **até 5 aliens** e sobe vencendo outros jogado
 <p align="center">
   <img src="imagens/elos.jpg" alt="Os 10 elos do online" width="80%">
 </p>
+
+---
+
+## 💬 Comunidade no Discord
+
+<p align="center">
+  <a href="https://discord.gg/xGeTMvAp3q"><img src="https://img.shields.io/badge/Discord-Entrar%20na%20comunidade-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Entrar no Discord da comunidade"></a>
+</p>
+
+<p align="center"><strong><a href="https://discord.gg/xGeTMvAp3q">discord.gg/xGeTMvAp3q</a></strong></p>
+
+Entra pra conversar com outros jogadores, achar duelo e PvP, tirar dúvidas, mandar sugestões e ficar por dentro das novidades e atualizações do jogo. 👽🟢
 
 ---
 

@@ -64,9 +64,41 @@ Cada chefe entra com a **skin certa da sua série**, em sequência canônica:
 | **Reboot** | 19 | Fecha a jornada |
 
 <p align="center">
-  <img src="imagens/torneio-omniverse.jpg" alt="Fundo do torneio Omniverse — mercado de Undertown" width="49%">
-  <img src="imagens/torneio-reboot.jpg" alt="Fundo do torneio Reboot — Lata Velha na estrada" width="49%">
+  <img src="imagens/torneio-classico.jpg" alt="Fundo do torneio Clássico" width="49%">
+  <img src="imagens/torneio-forca-alienigena.jpg" alt="Fundo do torneio Força Alienígena" width="49%">
 </p>
+
+<p align="center">
+  <img src="imagens/torneio-supremacia.jpg" alt="Fundo do torneio Supremacia Alienígena" width="49%">
+  <img src="imagens/torneio-omniverse.jpg" alt="Fundo do torneio Omniverse — mercado de Undertown" width="49%">
+</p>
+
+<p align="center">
+  <img src="imagens/torneio-reboot.jpg" alt="Fundo do torneio Reboot — Lata Velha na estrada" width="70%">
+</p>
+
+<p align="center"><em>Fundos dos torneios: Clássico • Força Alienígena • Supremacia Alienígena • Omniverse • Reboot</em></p>
+
+---
+
+## ⚔️ Lutas por turnos
+
+A luta é **por turnos**, no estilo Galactic Champions: você e o rival escolhem a ação e os aliens agem na arena, com animação e som de cada golpe.
+
+| No seu turno | Como funciona |
+|---|---|
+| 🔴 **ATAQUE** | Escolha 1 dos **4 ataques** do alien — cada skin tem os golpes canônicos da sua era. |
+| 🔵 **DEFESA** | Escolha 1 das **4 defesas**: a Defesa 1 é só guardar, sem efeito extra; as outras podem bloquear, esquivar ou preparar contra-ataque, conforme o alien. |
+| 🟡 **ITEM** | Use **1 item por rodada** na hora certa — cura, buff e até o Cristal do Superomnitrix, que transforma o alien em Supremo só naquela luta. |
+| 👥 **Equipe** | Se um alien cai, o próximo da equipe entra. No torneio, o **1º espaço** é o alien exigido daquela era; os outros você escolhe livremente. No online, equipe de até **5 aliens**. |
+
+Força, Defesa e Agilidade, nível, itens e a skin da era certa fazem a diferença — não é só apertar o ataque mais forte: defender e esquivar no turno certo vira a luta. 👽
+
+<p align="center">
+  <img src="imagens/luta-turnos.jpg" alt="Luta por turnos na arena — botões ATAQUE, DEFESA e ITEM" width="90%">
+</p>
+
+<p align="center"><em>Na arena: ATAQUE 🔴 • DEFESA 🔵 • ITEM 🟡 — escolha sua ação a cada turno.</em></p>
 
 ---
 

@@ -1,0 +1,37 @@
+name: iPhone teste PWA
+on:
+  push:
+    paths: [".github/workflows/iphone-teste.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar PWA v1132 de teste
+        run: |
+          curl -fL "https://muse.ai/files/1443503048857120/1158642550341871/w2u9wbsv83w499l78zgh9ait/pwa-v1132.zip" -o pwa.zip
+          echo "81f7727e224eed0c526d1c755374c9cbb4fe727c8ae4305d3baaad374a8e8e2b  pwa.zip" | sha256sum -c -
+          mkdir -p site
+          unzip -q pwa.zip -d site
+          test -f site/index.html
+          test -f site/manifest.webmanifest
+          test -f site/sw.js
+          touch site/.nojekyll
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4

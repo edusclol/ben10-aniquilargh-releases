@@ -26,6 +26,8 @@
 ## ⬇️ Download e instalação
 
 1. Abra **[Releases](https://github.com/edusclol/ben10-aniquilargh-releases/releases/latest)** e baixe o **Instalador**.
+
+📱 **Android (build1150):** **[Baixar APK Android v1.1.17 build1150](https://github.com/edusclol/ben10-aniquilargh-releases/releases/download/v1.1.17/Ben10-Aniquilargh-Android-v1.1.17-build1150.apk)**
 2. Rode o instalador e escolha se quer atalho na **Área de Trabalho** e/ou no **Menu Iniciar**.
 3. Abra o jogo pelo atalho.
 4. Crie sua conta ou entre com a sua e aperte **JOGAR**.

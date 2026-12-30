@@ -12,9 +12,9 @@ jobs:
   enviar:
     runs-on: ubuntu-latest
     steps:
-      - name: Enviar APK v1148
+      - name: Enviar manifesto v1148
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          curl -L --fail -o Ben10-Aniquilargh-Android-v1.1.17.apk "https://muse.ai/files/1443503048857120/1480341401836925/xsnoweai8y2lz9kzw88u62dk/Ben10-Aniquilargh-Android-v1.1.17.apk"
-          gh release upload v1.1.17 Ben10-Aniquilargh-Android-v1.1.17.apk --clobber --repo ${{ github.repository }}
+          curl -L --fail -o manifesto-mobile.json "https://muse.ai/files/1443503048857120/1655240872594063/djgv4hmiix2xn3du78zbnn63/manifesto-mobile.json"
+          gh release upload v1.1.17 manifesto-mobile.json --clobber --repo ${{ github.repository }}

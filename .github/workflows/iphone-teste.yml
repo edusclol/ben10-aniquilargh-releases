@@ -17,14 +17,14 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Baixar PWA v1146 de teste
+      - name: Baixar PWA v1148 de teste
         run: |
-          curl -fL "https://muse.ai/files/1443503048857120/1670222951469044/rjmh2dtin2esxj4w0gxe36a8/pwa-v1146-hospedagem.zip" -o pwa.zip
-          echo "c6e642b64b1f27b8bb66362c4ebb8ec45d652622316719742847deacf22512d6  pwa.zip" | sha256sum -c -
+          curl -fL "https://muse.ai/files/1443503048857120/1571502501483850/1pwyda9l6lqmtsjx07tfo0gt/pwa-v1148-hospedagem.zip" -o pwa.zip
+          echo "cbaf7314a6e2827c06acd51d1533278fbea1ee7e79321d5c0a2b9ebde781e48c  pwa.zip" | sha256sum -c -
           unzip -l pwa.zip | head -n 100
           mkdir -p site
           unzip -q pwa.zip -d site
-          if [ ! -f site/index.html ]; then inner=$(find site -maxdepth 4 -name index.html | head -n 1); echo "index interno: $inner"; if [ -n "$inner" ]; then cp -a "$(dirname "$inner")"/. site/; fi; fi
+          if [ ! -f site/index.html ]; then inner=$(find site -maxdepth 4 -name index.html | head -n 1); echo "index interno: $inner"; if [ -n "$inner" ]; then d=$(dirname "$inner"); cp -a "$d"/. site/; fi; fi
           ls -la site
           test -f site/index.html
           find site -maxdepth 2 \( -name 'manifest*' -o -name 'sw.js' -o -name 'service-worker*' \) -print
@@ -35,8 +35,5 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
-          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
       - id: deployment
         uses: actions/deploy-pages@v4
-        with:
-          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}

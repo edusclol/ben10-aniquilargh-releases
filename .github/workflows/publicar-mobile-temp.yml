@@ -1,0 +1,32 @@
+name: Publicar mobile temp
+on:
+  push:
+    paths:
+      - '.github/workflows/publicar-mobile-temp.yml'
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publicar APK unico e manifesto; README por ultimo
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 -o Ben10-Aniquilargh-Android-v1.1.17-build1152.apk "https://muse.ai/files/1443503048857120/1532433842110077/11ezg8b2klc3r0r8k076r6jt/Ben10-Aniquilargh-Android-v1.1.17-build1152.apk"
+          curl -fL --retry 3 -o manifesto-mobile.json "https://muse.ai/files/1443503048857120/996692253316909/p4ygnq4md5m6ettj1041w1y7/manifesto-mobile.json"
+          ls -lh Ben10-Aniquilargh-Android-v1.1.17-build1152.apk manifesto-mobile.json
+          cat manifesto-mobile.json
+          gh release upload v1.1.17 Ben10-Aniquilargh-Android-v1.1.17-build1152.apk manifesto-mobile.json --clobber --repo "$GITHUB_REPOSITORY"
+          gh release view v1.1.17 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | tee assets.txt
+          grep -q "Ben10-Aniquilargh-Android-v1.1.17-build1152.apk" assets.txt
+          grep -q "manifesto-mobile.json" assets.txt
+          while read -r a; do case "$a" in Ben10-Aniquilargh-Android-*.apk) if [ "$a" != "Ben10-Aniquilargh-Android-v1.1.17-build1152.apk" ]; then echo "removendo $a"; gh release delete-asset v1.1.17 "$a" --yes --repo "$GITHUB_REPOSITORY"; fi;; esac; done < assets.txt
+          gh release view v1.1.17 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | tee assets-final.txt
+          test "$(grep -c '^Ben10-Aniquilargh-Android-.*\.apk$' assets-final.txt)" = "1"
+          sed -i -E '/build[0-9]+\.apk/d; /Android-build[0-9]+/d' README.md
+          printf '<a href="https://github.com/edusclol/ben10-aniquilargh-releases/releases/download/v1.1.17/Ben10-Aniquilargh-Android-v1.1.17-build1152.apk"><img src="https://img.shields.io/badge/Android-build1152-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Baixar Android build1152"></a>\n' >> README.md
+          grep -n "build1152" README.md
+          if ! git diff --quiet README.md; then git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"; git add README.md; git commit -m "readme-android-build1152"; git push; fi

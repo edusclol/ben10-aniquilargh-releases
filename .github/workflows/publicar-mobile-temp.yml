@@ -8,10 +8,10 @@ jobs:
   publicar:
     runs-on: ubuntu-latest
     steps:
-      - name: Publicar APK v1145
+      - name: Publicar manifesto v1145 por ultimo
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          curl -fL --retry 3 -o Ben10-Aniquilargh-Android-v1.1.17.apk "https://muse.ai/files/1443503048857120/1196397619968763/l91i1pmv4jbsc9sg7x6hvrlc/Ben10-Aniquilargh-Android-v1.1.17.apk"
-          ls -lh Ben10-Aniquilargh-Android-v1.1.17.apk
-          gh release upload v1.1.17 Ben10-Aniquilargh-Android-v1.1.17.apk --clobber --repo "$GITHUB_REPOSITORY"
+          curl -fL --retry 3 -o manifesto-mobile.json "https://muse.ai/files/1443503048857120/940295382439028/6n0ubh9e7timo7ls7lwb78bw/manifesto-mobile.json"
+          cat manifesto-mobile.json
+          gh release upload v1.1.17 manifesto-mobile.json --clobber --repo "$GITHUB_REPOSITORY"

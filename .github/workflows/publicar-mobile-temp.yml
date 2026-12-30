@@ -1,0 +1,66 @@
+name: Publicar mobile temp
+on:
+  push:
+    paths:
+      - '.github/workflows/publicar-mobile-temp.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: edusclol/ben10-aniquilargh-releases
+      TAG: v1.1.17
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar e verificar arquivos
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 -o Ben10-Aniquilargh-Android-v1.1.17-build1151.apk "https://muse.ai/files/1443503048857120/1200088742704144/mu173ch6l3nmzv7alt48smjd/Ben10-Aniquilargh-Android-v1.1.17-build1151.apk"
+          curl -fL --retry 3 -o pwa.zip "https://muse.ai/files/1443503048857120/29633180156350722/nkdlheknuk3r46rh2slr8dza/pwa-v1151-hospedagem.zip"
+          curl -fL --retry 3 -o manifesto-mobile.json "https://muse.ai/files/1443503048857120/1534807938572363/dxfl1t2ycor6tv6im1tlyf02/manifesto-mobile.json"
+          EXPECTED=14703bfe5ae57afa2781fc7e5ef73b989751a78f579c0e77ef8cf8005eba4364
+          APK_SHA=$(sha256sum Ben10-Aniquilargh-Android-v1.1.17-build1151.apk | cut -d ' ' -f1)
+          PWA_SHA=$(sha256sum pwa.zip | cut -d ' ' -f1)
+          echo "APK_SHA=$APK_SHA"
+          echo "PWA_SHA=$PWA_SHA"
+          if [ "$APK_SHA" != "$EXPECTED" ] && [ "$PWA_SHA" != "$EXPECTED" ]; then echo "SHA nao confere com APK nem PWA"; exit 1; fi
+          ls -lh Ben10-Aniquilargh-Android-v1.1.17-build1151.apk pwa.zip manifesto-mobile.json
+          python3 -m json.tool manifesto-mobile.json > /dev/null
+          grep -q "build1151" manifesto-mobile.json
+          head -c 4 Ben10-Aniquilargh-Android-v1.1.17-build1151.apk | grep -q PK
+      - name: Publicar APK unico e manifesto na release
+        run: |
+          set -euo pipefail
+          gh release upload "$TAG" Ben10-Aniquilargh-Android-v1.1.17-build1151.apk manifesto-mobile.json --clobber --repo "$REPO"
+          for asset in $(gh release view "$TAG" --repo "$REPO" --json assets --jq '.assets[].name'); do
+            case "$asset" in
+              *Android*.apk)
+                if [ "$asset" != "Ben10-Aniquilargh-Android-v1.1.17-build1151.apk" ]; then echo "Removendo APK antigo: $asset"; gh release delete-asset "$TAG" "$asset" --yes --repo "$REPO"; fi ;;
+            esac
+          done
+          echo "Assets finais:"
+          gh release view "$TAG" --repo "$REPO" --json assets --jq '.assets[] | "\(.name) \(.size)"'
+      - name: Atualizar link Android no README
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import re
+          p='README.md'
+          s=open(p,encoding='utf-8').read()
+          s=re.sub(r'.*Android \(build[0-9]+\).*Ben10-Aniquilargh-Android-[^\s]+\.apk.*\n','',s)
+          link='📱 **Android (build1151):** **[Baixar APK Android v1.1.17 build1151](https://github.com/edusclol/ben10-aniquilargh-releases/releases/download/v1.1.17/Ben10-Aniquilargh-Android-v1.1.17-build1151.apk)**\n'
+          anchor='releases/latest)**'
+          i=s.find(anchor)
+          assert i!=-1
+          j=s.find('\n',i)
+          s=s[:j+1]+link+s[j+1:]
+          open(p,'w',encoding='utf-8').write(s)
+          print('README atualizado')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          if git diff --cached --quiet; then echo "README sem mudancas"; else git commit -m "readme-android-build1151"; git push; fi

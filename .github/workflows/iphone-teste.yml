@@ -17,10 +17,10 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Baixar PWA v1145 de teste
+      - name: Baixar PWA v1146 de teste
         run: |
-          curl -fL "https://muse.ai/files/1443503048857120/1716870489848914/ouqi4rzuzvy9w19t1us3zc9p/pwa-v1145-hospedagem.zip" -o pwa.zip
-          echo "15af5d487e2ee3c343e14b5a9571074fa77afd0f4a96f76fc06270904c52d97c  pwa.zip" | sha256sum -c -
+          curl -fL "https://muse.ai/files/1443503048857120/1670222951469044/rjmh2dtin2esxj4w0gxe36a8/pwa-v1146-hospedagem.zip" -o pwa.zip
+          echo "c6e642b64b1f27b8bb66362c4ebb8ec45d652622316719742847deacf22512d6  pwa.zip" | sha256sum -c -
           unzip -l pwa.zip | head -n 100
           mkdir -p site
           unzip -q pwa.zip -d site

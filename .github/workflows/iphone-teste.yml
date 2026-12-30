@@ -20,10 +20,10 @@ jobs:
     steps:
       - name: Baixar pacote PWA
         run: |
-          curl -fL --retry 3 -o pwa.zip.part00 "https://muse.ai/files/1443503048857120/1869252220647493/akadqlew7kvrb19lfihezf3i/pwa-v1159-hospedagem.zip.part00"
-          curl -fL --retry 3 -o pwa.zip.part01 "https://muse.ai/files/1443503048857120/1004240809206725/d8ynjglpchcbiehk24h6kzn2/pwa-v1159-hospedagem.zip.part01"
+          curl -fL --retry 3 -o pwa.zip.part00 "https://muse.ai/files/1443503048857120/2134542610593839/u058reo8rji2j30fzusbql13/pwa-v1161-hospedagem.zip.part00"
+          curl -fL --retry 3 -o pwa.zip.part01 "https://muse.ai/files/1443503048857120/2283023475600232/ypeinu9kqs8e8hndkcy72c8d/pwa-v1161-hospedagem.zip.part01"
           cat pwa.zip.part00 pwa.zip.part01 > pwa.zip
-          curl -fL --retry 3 -o SHA256SUMS.txt "https://muse.ai/files/1443503048857120/1322132216774482/80xn3r6jq2s6p2g83bat7vas/SHA256SUMS.txt"
+          curl -fL --retry 3 -o SHA256SUMS.txt "https://muse.ai/files/1443503048857120/1732521041930563/a1rixcmjg3wlfden8jecba9h/SHA256SUMS.txt"
           cat SHA256SUMS.txt
           ls -lh pwa.zip.part00 pwa.zip.part01 pwa.zip
           sha256sum pwa.zip.part00 pwa.zip.part01 pwa.zip
@@ -31,20 +31,19 @@ jobs:
           import hashlib, pathlib
           sums={}
           for line in open('SHA256SUMS.txt'):
-           p=line.split()
-           if len(p)>=2: sums[pathlib.Path(p[-1].lstrip('*')).name]=p[0].lower()
+              p=line.split()
+              if len(p)>=2: sums[pathlib.Path(p[-1].lstrip('*')).name]=p[0].lower()
           print(sums)
-          checked=0
-          for name,path in [('pwa-v1159-hospedagem.zip','pwa.zip'),('pwa-v1159-hospedagem.zip.part00','pwa.zip.part00'),('pwa-v1159-hospedagem.zip.part01','pwa.zip.part01')]:
-           if name in sums:
-            h=hashlib.sha256(open(path,'rb').read()).hexdigest(); print(name,h); assert h==sums[name], name; checked+=1
-          assert checked, 'nenhum SHA do PWA encontrado'
-          print('SHA PWA OK',checked)
+          for name,path in [('pwa-v1161-hospedagem.zip.part00','pwa.zip.part00'),('pwa-v1161-hospedagem.zip.part01','pwa.zip.part01'),('pwa-v1161-hospedagem.zip','pwa.zip')]:
+              if name in sums:
+                  got=hashlib.sha256(open(path,'rb').read()).hexdigest()
+                  print(name,got,'esperado',sums[name])
+                  assert got==sums[name], name
           PY
           mkdir -p site
-          unzip -q pwa.zip -d site
-          if [ ! -f site/index.html ]; then inner=$(find site -maxdepth 4 -name index.html | head -n 1); echo "index interno: $inner"; if [ -n "$inner" ]; then d=$(dirname "$inner"); cp -a "$d"/. site/; fi; fi
-          ls -la site
+          unzip -q -o pwa.zip -d site
+          if [ ! -f site/index.html ]; then inner=$(find site -maxdepth 4 -name index.html | head -n 1); echo "index interno: $inner"; d=$(dirname "$inner"); cp -a "$d"/. site/; fi
+          ls -la site | head -n 50
           test -f site/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

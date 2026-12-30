@@ -14,7 +14,7 @@ jobs:
           ls -lh Ben10-Aniquilargh-Android-v1.1.17-build1148.apk
           gh release upload v1.1.17 Ben10-Aniquilargh-Android-v1.1.17-build1148.apk --clobber --repo edusclol/ben10-aniquilargh-releases
           gh release delete-asset v1.1.17 Ben10-Aniquilargh-Android-v1.1.17.apk --yes --repo edusclol/ben10-aniquilargh-releases || true
-          gh release delete-asset v1.1.17 Ben10-Aniquilargh-Android-v1138.apk --yes --repo edusclol/ben10-aniquilargh-releases || true
+          gh release delete-asset v1.1.17 ben10-aniquilargh-mobile-v1138-final-login.apk --yes --repo edusclol/ben10-aniquilargh-releases || true
           gh release view v1.1.17 --repo edusclol/ben10-aniquilargh-releases --json assets --jq '.assets[].name'
       - name: Publicar manifesto por ultimo
         run: |

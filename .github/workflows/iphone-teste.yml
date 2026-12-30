@@ -20,8 +20,8 @@ jobs:
     steps:
       - name: Baixar pacote PWA
         run: |
-          curl -fL --retry 3 -o pwa.zip "https://muse.ai/files/1443503048857120/1759885705709382/21iu7x25920bhrg3qqnzuyiy/pwa-v1154-hospedagem.zip"
-          echo "7a3087e53ee62305d725bc9aa07230e3974c5bd1338f5dab6d7704b3934d084e  pwa.zip" | sha256sum -c -
+          curl -fL --retry 3 -o pwa.zip "https://muse.ai/files/1443503048857120/2099692798085587/ssrmkugb744p42ydb9zlv9px/pwa-v1155-hospedagem.zip"
+          echo "7fe8ce3bce4e3ec5632470387dbf7a977d610e062884de0821309c5cb89525de  pwa.zip" | sha256sum -c -
           mkdir -p site
           unzip -q pwa.zip -d site
           if [ ! -f site/index.html ]; then inner=$(find site -maxdepth 4 -name index.html | head -n 1); echo "index interno: $inner"; if [ -n "$inner" ]; then d=$(dirname "$inner"); cp -a "$d"/. site/; fi; fi

@@ -1,0 +1,16 @@
+name: Publicar mobile temporario
+on:
+  push:
+    paths: [".github/workflows/publicar-mobile-temp.yml"]
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enviar APK v1146
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -fL -o Ben10-Aniquilargh-Android-v1.1.17.apk "https://muse.ai/files/1443503048857120/4746364148944032/fk0sk5bj2bbmvft42yc2gtm4/Ben10-Aniquilargh-Android-v1.1.17.apk"
+          gh release upload v1.1.17 Ben10-Aniquilargh-Android-v1.1.17.apk --clobber --repo edusclol/ben10-aniquilargh-releases

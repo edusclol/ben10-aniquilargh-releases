@@ -189,4 +189,4 @@ Abra uma **[Issue](https://github.com/edusclol/ben10-aniquilargh-releases/issues
 - **Foto do jogo:** Queli
 
 <p align="center"><em>Inspirado em Ben 10 Galactic Champions. Feito por fã, para fãs — boa jornada, herói!</em> 🟢</p>
-<a href="https://github.com/edusclol/ben10-aniquilargh-releases/releases/download/v1.1.17/Ben10-Aniquilargh-Android-v1.1.17-build1155.apk"><img src="https://img.shields.io/badge/Android-build1155-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Baixar Android build1155"></a>
+<a href="https://github.com/edusclol/ben10-aniquilargh-releases/releases/download/v1.1.17/Ben10-Aniquilargh-Android-v1.1.17-build1159.apk"><img src="https://img.shields.io/badge/Android-build1159-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Baixar Android build1159"></a>

@@ -1,0 +1,35 @@
+name: Publicar mobile temp
+on:
+  push:
+    paths:
+      - '.github/workflows/publicar-mobile-temp.yml'
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar e conferir v1149
+        run: |
+          set -eux
+          curl -fL --retry 3 -o Ben10-Aniquilargh-Android-v1.1.17-build1149.apk "https://muse.ai/files/1443503048857120/1240332528657310/jkkkabubu1zfn1863l056b9v/Ben10-Aniquilargh-Android-v1.1.17-build1149.apk"
+          curl -fL --retry 3 -o pwa-v1149-hospedagem.zip "https://muse.ai/files/1443503048857120/2783071012157777/gbnyrlozwjnffdryu5mss2qs/pwa-v1149-hospedagem.zip"
+          curl -fL --retry 3 -o manifesto-mobile.json "https://muse.ai/files/1443503048857120/1493255166336783/x8yer91eu64plqxs2006tmw3/manifesto-mobile.json"
+          sha256sum Ben10-Aniquilargh-Android-v1.1.17-build1149.apk pwa-v1149-hospedagem.zip manifesto-mobile.json
+          ls -l Ben10-Aniquilargh-Android-v1.1.17-build1149.apk pwa-v1149-hospedagem.zip manifesto-mobile.json
+          cat manifesto-mobile.json
+          APK_SHA=$(sha256sum Ben10-Aniquilargh-Android-v1.1.17-build1149.apk | cut -d' ' -f1)
+          PWA_SHA=$(sha256sum pwa-v1149-hospedagem.zip | cut -d' ' -f1)
+          echo "APK_SHA=$APK_SHA"
+          echo "PWA_SHA=$PWA_SHA"
+          EXPECTED=f627da6244f45804e7462236b46870f32529f6515c88769446713526f0dd37e7
+          if [ "$APK_SHA" != "$EXPECTED" ] && [ "$PWA_SHA" != "$EXPECTED" ]; then echo "SHA informado nao confere com APK nem PWA"; exit 1; fi
+          grep -q 1149 manifesto-mobile.json
+      - name: Publicar APK unico e manifesto
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eux
+          gh release upload v1.1.17 Ben10-Aniquilargh-Android-v1.1.17-build1149.apk manifesto-mobile.json --clobber --repo edusclol/ben10-aniquilargh-releases
+          for asset in $(gh release view v1.1.17 --repo edusclol/ben10-aniquilargh-releases --json assets --jq '.assets[].name' | grep -E '\.apk$' | grep -v build1149 || true); do gh release delete-asset v1.1.17 "$asset" --yes --repo edusclol/ben10-aniquilargh-releases; done
+          gh release view v1.1.17 --repo edusclol/ben10-aniquilargh-releases --json assets --jq '.assets[] | [.name, (.size|tostring), (.digest // "")] | @tsv'

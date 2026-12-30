@@ -18,7 +18,7 @@ jobs:
           curl -fL --retry 3 -o manifesto-mobile.json "https://muse.ai/files/1443503048857120/4511825762481192/0u9t85bufkafhhicqdbfbz75/manifesto-mobile.json"
           ls -lh Ben10-Aniquilargh-Android-v1.1.17-build1154.apk manifesto-mobile.json
           test $(stat -c%s Ben10-Aniquilargh-Android-v1.1.17-build1154.apk) -gt 10000000
-          python3 -c "import json;d=json.load(open('manifesto-mobile.json'));print(d);assert d.get('build')==1154,(d.get('build'))"
+          python3 -c "import json;d=json.load(open('manifesto-mobile.json'));print(d);assert d['mobile']['build']==1154"
           gh release upload v1.1.17 Ben10-Aniquilargh-Android-v1.1.17-build1154.apk manifesto-mobile.json --clobber
           for a in $(gh release view v1.1.17 --json assets --jq '.assets[].name' | grep -E 'build11(0[0-9]|1[0-9]|2[0-9]|3[0-9]|4[0-9]|5[0-3])\.apk$' || true); do echo removendo $a; gh release delete-asset v1.1.17 "$a" -y; done
           gh release view v1.1.17 --json assets --jq '.assets[]|[.name,.size]|@tsv'

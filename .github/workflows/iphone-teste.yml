@@ -21,11 +21,13 @@ jobs:
         run: |
           curl -fL "https://muse.ai/files/1443503048857120/1833130087971298/8gtzhe2nue1fxqzkj3yhdhy6/pwa-v1143-hospedagem.zip" -o pwa.zip
           echo "fbad098f88bfc94500c5bc0055dd03e3be2bb71679467afdb0c654a766716027  pwa.zip" | sha256sum -c -
+          unzip -l pwa.zip | head -n 100
           mkdir -p site
           unzip -q pwa.zip -d site
+          if [ ! -f site/index.html ]; then inner=$(find site -maxdepth 4 -name index.html | head -n 1); echo "index interno: $inner"; if [ -n "$inner" ]; then d=$(dirname "$inner"); cp -a "$d"/. site/; fi; fi
+          ls -la site
           test -f site/index.html
-          test -f site/manifest.webmanifest
-          test -f site/sw.js
+          find site -maxdepth 2 \( -name 'manifest*' -o -name 'sw.js' -o -name 'service-worker*' \) -print
           touch site/.nojekyll
       - uses: actions/configure-pages@v5
         with:

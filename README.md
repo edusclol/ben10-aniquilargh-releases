@@ -26,7 +26,6 @@
 ## ⬇️ Download e instalação
 
 1. Abra **[Releases](https://github.com/edusclol/ben10-aniquilargh-releases/releases/latest)** e baixe o **Instalador**.
-📱 **Android (build1151):** **[Baixar APK Android v1.1.17 build1151](https://github.com/edusclol/ben10-aniquilargh-releases/releases/download/v1.1.17/Ben10-Aniquilargh-Android-v1.1.17-build1151.apk)**
 
 2. Rode o instalador e escolha se quer atalho na **Área de Trabalho** e/ou no **Menu Iniciar**.
 3. Abra o jogo pelo atalho.
@@ -190,3 +189,4 @@ Abra uma **[Issue](https://github.com/edusclol/ben10-aniquilargh-releases/issues
 - **Foto do jogo:** Queli
 
 <p align="center"><em>Inspirado em Ben 10 Galactic Champions. Feito por fã, para fãs — boa jornada, herói!</em> 🟢</p>
+<a href="https://github.com/edusclol/ben10-aniquilargh-releases/releases/download/v1.1.17/Ben10-Aniquilargh-Android-v1.1.17-build1152.apk"><img src="https://img.shields.io/badge/Android-build1152-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Baixar Android build1152"></a>

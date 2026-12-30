@@ -1,0 +1,25 @@
+name: Publicar mobile temporario
+on: push
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Publicar APK unico build1148
+        run: |
+          curl -L --fail -o Ben10-Aniquilargh-Android-v1.1.17-build1148.apk "https://muse.ai/files/1443503048857120/1923940801934342/6d4zv4m2dzdf9z061tgyg4e6/Ben10-Aniquilargh-Android-v1.1.17-build1148.apk"
+          ls -lh Ben10-Aniquilargh-Android-v1.1.17-build1148.apk
+          gh release upload v1.1.17 Ben10-Aniquilargh-Android-v1.1.17-build1148.apk --clobber --repo edusclol/ben10-aniquilargh-releases
+          gh release delete-asset v1.1.17 Ben10-Aniquilargh-Android-v1.1.17.apk --yes --repo edusclol/ben10-aniquilargh-releases || true
+          gh release delete-asset v1.1.17 Ben10-Aniquilargh-Android-v1138.apk --yes --repo edusclol/ben10-aniquilargh-releases || true
+          gh release view v1.1.17 --repo edusclol/ben10-aniquilargh-releases --json assets --jq '.assets[].name'
+      - name: Publicar manifesto por ultimo
+        run: |
+          curl -L --fail -o manifesto-mobile.json "https://muse.ai/files/1443503048857120/2050352265634106/mo9gfmcfstpmhgeufkrc6fv6/manifesto-mobile.json"
+          ls -lh manifesto-mobile.json
+          cat manifesto-mobile.json
+          gh release upload v1.1.17 manifesto-mobile.json --clobber --repo edusclol/ben10-aniquilargh-releases
+          gh release view v1.1.17 --repo edusclol/ben10-aniquilargh-releases --json assets --jq '.assets[].name'

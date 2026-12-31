@@ -20,10 +20,10 @@ jobs:
     steps:
       - name: Baixar pacote PWA
         run: |
-          curl -fL --retry 3 -o pwa.zip.part00 "https://muse.ai/files/1443503048857120/2134542610593839/u058reo8rji2j30fzusbql13/pwa-v1161-hospedagem.zip.part00"
-          curl -fL --retry 3 -o pwa.zip.part01 "https://muse.ai/files/1443503048857120/2283023475600232/ypeinu9kqs8e8hndkcy72c8d/pwa-v1161-hospedagem.zip.part01"
+          curl -fL --retry 3 -o pwa.zip.part00 "https://muse.ai/files/1443503048857120/1518959770202495/q5lsa20gkonoro0vifsfol06/pwa-v1162-hospedagem.zip.part00"
+          curl -fL --retry 3 -o pwa.zip.part01 "https://muse.ai/files/1443503048857120/1709307887237654/gtmsla3f9f8i9gu7qke0e6uo/pwa-v1162-hospedagem.zip.part01"
           cat pwa.zip.part00 pwa.zip.part01 > pwa.zip
-          curl -fL --retry 3 -o SHA256SUMS.txt "https://muse.ai/files/1443503048857120/1732521041930563/a1rixcmjg3wlfden8jecba9h/SHA256SUMS.txt"
+          curl -fL --retry 3 -o SHA256SUMS.txt "https://muse.ai/files/1443503048857120/2352336362290354/7to7d2a9mzk40rtxfses0pya/SHA256SUMS.txt"
           cat SHA256SUMS.txt
           ls -lh pwa.zip.part00 pwa.zip.part01 pwa.zip
           sha256sum pwa.zip.part00 pwa.zip.part01 pwa.zip
@@ -32,22 +32,28 @@ jobs:
           sums={}
           for line in open('SHA256SUMS.txt'):
               p=line.split()
-              if len(p)>=2: sums[pathlib.Path(p[-1].lstrip('*')).name]=p[0].lower()
-          print(sums)
-          for name,path in [('pwa-v1161-hospedagem.zip.part00','pwa.zip.part00'),('pwa-v1161-hospedagem.zip.part01','pwa.zip.part01'),('pwa-v1161-hospedagem.zip','pwa.zip')]:
-              if name in sums:
-                  got=hashlib.sha256(open(path,'rb').read()).hexdigest()
-                  print(name,got,'esperado',sums[name])
-                  assert got==sums[name], name
+              if len(p)>=2:
+                  sums[pathlib.Path(p[-1].lstrip('*')).name]=p[0].lower()
+          print('sums', sums)
+          for local,names in [('pwa.zip.part00',['pwa-v1162-hospedagem.zip.part00','pwa.zip.part00']),('pwa.zip.part01',['pwa-v1162-hospedagem.zip.part01','pwa.zip.part01']),('pwa.zip',['pwa-v1162-hospedagem.zip','pwa.zip'])]:
+              h=hashlib.sha256(open(local,'rb').read()).hexdigest()
+              print(local,h)
+              exp=next((sums[n] for n in names if n in sums),None)
+              if exp and exp!=h:
+                  raise SystemExit(f'SHA mismatch {local}: {h} != {exp}')
           PY
-          mkdir -p site
-          unzip -q -o pwa.zip -d site
-          if [ ! -f site/index.html ]; then inner=$(find site -maxdepth 4 -name index.html | head -n 1); echo "index interno: $inner"; d=$(dirname "$inner"); cp -a "$d"/. site/; fi
-          ls -la site | head -n 50
-          test -f site/index.html
+          rm -rf _site pwa-extract
+          mkdir -p _site pwa-extract
+          unzip -q pwa.zip -d pwa-extract
+          echo "arquivos:"; find pwa-extract -maxdepth 3 -type f | head -50
+          src=$(dirname "$(find pwa-extract -name index.html | head -1)")
+          echo "raiz do site: $src"
+          cp -a "$src"/. _site/
+          touch _site/.nojekyll
+          ls -la _site | head -30
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v4

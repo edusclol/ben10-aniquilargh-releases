@@ -1,0 +1,51 @@
+name: Publicar mobile temp
+on:
+  push:
+    paths:
+      - '.github/workflows/publicar-mobile-temp.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remontar APK v1163, publicar, README e manifesto por ultimo
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 -o apk.part00 "https://muse.ai/files/1443503048857120/2677554406017716/8ve5vmpqv79370wkw0v83elp/Ben10-Aniquilargh-Android-v1.1.17-build1163.apk.part00"
+          curl -fL --retry 3 -o apk.part01 "https://muse.ai/files/1443503048857120/2400960550746272/iri00z7tc9xp18o7dj16i3la/Ben10-Aniquilargh-Android-v1.1.17-build1163.apk.part01"
+          curl -fL --retry 3 -o apk.part02 "https://muse.ai/files/1443503048857120/1888136105654118/k5nsk7nsat8jlohdtar65s3v/Ben10-Aniquilargh-Android-v1.1.17-build1163.apk.part02"
+          cat apk.part00 apk.part01 apk.part02 > Ben10-Aniquilargh-Android-v1.1.17-build1163.apk
+          curl -fL --retry 3 -o SHA256SUMS.txt "https://muse.ai/files/1443503048857120/1224194677232139/fc03zbsh45y4khrbvufesh5u/SHA256SUMS.txt"
+          curl -fL --retry 3 -o manifesto-mobile.json "https://muse.ai/files/1443503048857120/29647031941657944/489eyheqny2ueqj85q9iv8pp/manifesto-mobile.json"
+          cat SHA256SUMS.txt
+          cat manifesto-mobile.json
+          ls -lh apk.part00 apk.part01 apk.part02 Ben10-Aniquilargh-Android-v1.1.17-build1163.apk manifesto-mobile.json
+          sha256sum apk.part00 apk.part01 apk.part02 Ben10-Aniquilargh-Android-v1.1.17-build1163.apk manifesto-mobile.json
+          python3 - <<'PY'
+          import hashlib, pathlib, json
+          json.load(open('manifesto-mobile.json'))
+          sums={}
+          for line in open('SHA256SUMS.txt'):
+            p=line.split()
+            if len(p)>=2:
+              sums[pathlib.Path(p[-1].lstrip('*')).name]=p[0].lower()
+          print('sums', sums)
+          checks=[('apk.part00','Ben10-Aniquilargh-Android-v1.1.17-build1163.apk.part00'),('apk.part01','Ben10-Aniquilargh-Android-v1.1.17-build1163.apk.part01'),('apk.part02','Ben10-Aniquilargh-Android-v1.1.17-build1163.apk.part02'),('Ben10-Aniquilargh-Android-v1.1.17-build1163.apk','Ben10-Aniquilargh-Android-v1.1.17-build1163.apk'),('manifesto-mobile.json','manifesto-mobile.json')]
+          for local,name in checks:
+            h=hashlib.sha256(open(local,'rb').read()).hexdigest()
+            print(local,h)
+            exp=sums.get(name)
+            if exp and exp!=h:
+              raise SystemExit(f'SHA mismatch {local}: {h} != {exp}')
+          PY
+          gh release upload v1.1.17 Ben10-Aniquilargh-Android-v1.1.17-build1163.apk --clobber
+          for a in $(gh release view v1.1.17 --json assets --jq '.assets[].name' | grep -E 'build11[0-9][0-9]\.apk$' | grep -v build1163 || true); do echo "removendo $a"; gh release delete-asset v1.1.17 "$a" -y; done
+          sed -i 's/build1162/build1163/g' README.md
+          if ! git diff --quiet README.md; then git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'; git add README.md; git commit -m readme-android-build1163; git push; fi
+          gh release upload v1.1.17 manifesto-mobile.json --clobber
+          gh release view v1.1.17 --json assets --jq '.assets[] | "\(.name) \(.size)"'

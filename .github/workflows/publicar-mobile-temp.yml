@@ -1,0 +1,68 @@
+name: Publicar mobile temp
+on:
+  push:
+    paths:
+      - '.github/workflows/publicar-mobile-temp.yml'
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar e remontar APK
+        run: |
+          mkdir -p /tmp/mobile
+          curl -fL --retry 3 -o /tmp/mobile/apk.part00 "https://muse.ai/files/1443503048857120/1846489766604589/93egg7bppuoe2fgh4an91sxu/Ben10-Aniquilargh-Android-v1.1.17-build1167.apk.part00"
+          curl -fL --retry 3 -o /tmp/mobile/apk.part01 "https://muse.ai/files/1443503048857120/1651315532953332/oozjmghrwlsgajv6r17w69nk/Ben10-Aniquilargh-Android-v1.1.17-build1167.apk.part01"
+          curl -fL --retry 3 -o /tmp/mobile/apk.part02 "https://muse.ai/files/1443503048857120/1547583417258796/v5fxww1r1j86yy1wq6lxokrx/Ben10-Aniquilargh-Android-v1.1.17-build1167.apk.part02"
+          cat /tmp/mobile/apk.part00 /tmp/mobile/apk.part01 /tmp/mobile/apk.part02 > "/tmp/mobile/Ben10-Aniquilargh-Android-v1.1.17-build1167.apk"
+          curl -fL --retry 3 -o /tmp/mobile/SHA256SUMS.txt "https://muse.ai/files/1443503048857120/2092729391392273/xj92xzzitxco89u3p5pd4aip/SHA256SUMS.txt"
+          curl -fL --retry 3 -o /tmp/mobile/manifesto-mobile.json "https://muse.ai/files/1443503048857120/4982913298595300/5lp3uefr03xpzei8eoqhaet6/manifesto-mobile.json"
+          cat /tmp/mobile/SHA256SUMS.txt
+          cat /tmp/mobile/manifesto-mobile.json
+          ls -lh /tmp/mobile
+          python3 - <<'PY'
+          import hashlib, json, pathlib
+          sums={}
+          for line in open('/tmp/mobile/SHA256SUMS.txt'):
+              p=line.split()
+              if len(p)>=2:
+                  sums[pathlib.Path(p[-1].lstrip('*')).name]=p[0].lower()
+          name='Ben10-Aniquilargh-Android-v1.1.17-build1167.apk'
+          got=hashlib.sha256(open('/tmp/mobile/'+name,'rb').read()).hexdigest()
+          print('SHA esperado APK:', sums.get(name))
+          print('SHA remontado APK:', got)
+          assert sums.get(name)==got, 'SHA do APK divergente'
+          m=json.load(open('/tmp/mobile/manifesto-mobile.json'))
+          print(m)
+          assert m.get('mobile',{}).get('build')==1167
+          assert m.get('mobile',{}).get('androidSha256')==got
+          PY
+      - name: Publicar APK e SHA
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload v1.1.17 "/tmp/mobile/Ben10-Aniquilargh-Android-v1.1.17-build1167.apk" --clobber
+          gh release upload v1.1.17 /tmp/mobile/SHA256SUMS.txt --clobber
+      - name: Atualizar README
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          p=pathlib.Path('README.md')
+          s=p.read_text()
+          s=re.sub(r'Android%20build-\d+-', 'Android%20build-1167-', s)
+          s=re.sub(r'build\d+\.apk', 'build1167.apk', s)
+          s=re.sub(r'Android \(\d+\)', 'Android (1167)', s)
+          p.write_text(s)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git diff --cached --quiet || git commit -m "README build1167"
+          git push
+      - name: Publicar manifesto por ultimo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload v1.1.17 /tmp/mobile/manifesto-mobile.json --clobber

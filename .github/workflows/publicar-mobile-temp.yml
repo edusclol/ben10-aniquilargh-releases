@@ -1,0 +1,96 @@
+name: Publicar APK mobile temp
+on:
+  push:
+    paths:
+      - '.github/workflows/publicar-mobile-temp.yml'
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar e remontar APK build1169
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 -o apk.part00 "https://muse.ai/files/1443503048857120/1182492907715793/19v7d2ec0p2a0pgoaiglkmuv/Ben10-Aniquilargh-Android-v1.1.17-build1169.apk.part00"
+          curl -fL --retry 3 -o apk.part01 "https://muse.ai/files/1443503048857120/3604342986393824/gk3cu4see504mcwb1ntym67u/Ben10-Aniquilargh-Android-v1.1.17-build1169.apk.part01"
+          curl -fL --retry 3 -o apk.part02 "https://muse.ai/files/1443503048857120/2105957096791362/2ezrgyt70s0tcqjbh9qblay1/Ben10-Aniquilargh-Android-v1.1.17-build1169.apk.part02"
+          cat apk.part00 apk.part01 apk.part02 > Ben10-Aniquilargh-Android-v1.1.17-build1169.apk
+          curl -fL --retry 3 -o manifesto-mobile.json "https://muse.ai/files/1443503048857120/1505098048457449/uzmq99huoj9xe723q14v32y6/manifesto-mobile.json"
+          ls -lh apk.part00 apk.part01 apk.part02 Ben10-Aniquilargh-Android-v1.1.17-build1169.apk manifesto-mobile.json
+          sha256sum apk.part00 apk.part01 apk.part02 Ben10-Aniquilargh-Android-v1.1.17-build1169.apk manifesto-mobile.json
+          python3 -m json.tool manifesto-mobile.json
+          grep -q "build1169" manifesto-mobile.json
+          unzip -tq Ben10-Aniquilargh-Android-v1.1.17-build1169.apk
+      - name: Publicar APK e limpar antigos
+        run: |
+          set -euo pipefail
+          gh release upload v1.1.17 Ben10-Aniquilargh-Android-v1.1.17-build1169.apk --clobber
+          gh release view v1.1.17 --json assets --jq '.assets[] | select(.name | test("^Ben10-Aniquilargh-Android-.*\\.apk$")) | select(.name != "Ben10-Aniquilargh-Android-v1.1.17-build1169.apk") | .name' > /tmp/apks-antigos.txt
+          cat /tmp/apks-antigos.txt
+          while IFS= read -r asset; do
+            [ -n "$asset" ] || continue
+            echo "Apagando APK antigo: $asset"
+            gh release delete-asset v1.1.17 "$asset" --yes
+          done < /tmp/apks-antigos.txt
+          gh release view v1.1.17 --json assets --jq '.assets[] | [.name, .size, .digest] | @tsv'
+      - name: Aguardar PWA Pages
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 90); do
+            read -r id status conclusion < <(gh run list --workflow iphone-teste.yml --limit 1 --json databaseId,status,conclusion --jq '.[0] | "\(.databaseId) \(.status) \(.conclusion // "")"')
+            echo "PWA run $id status=$status conclusion=$conclusion tentativa=$i"
+            if [ "$status" = "completed" ]; then
+              [ "$conclusion" = "success" ]
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Tempo esgotado aguardando PWA Pages" >&2
+          exit 1
+      - name: Atualizar README para build1169
+        run: |
+          set -euo pipefail
+          gh release download v1.1.17 --pattern 'SHA256SUMS.txt' --output /tmp/SHA256SUMS.txt --clobber || true
+          APK_SHA=$(sha256sum Ben10-Aniquilargh-Android-v1.1.17-build1169.apk | awk '{print $1}')
+          APK_SIZE=$(stat -c%s Ben10-Aniquilargh-Android-v1.1.17-build1169.apk)
+          echo "$APK_SHA  Ben10-Aniquilargh-Android-v1.1.17-build1169.apk" > /tmp/linha.txt
+          if [ -f /tmp/SHA256SUMS.txt ]; then
+            grep -v 'Ben10-Aniquilargh-Android-' /tmp/SHA256SUMS.txt > /tmp/SHA256SUMS-novo.txt || true
+          else
+            : > /tmp/SHA256SUMS-novo.txt
+          fi
+          cat /tmp/linha.txt >> /tmp/SHA256SUMS-novo.txt
+          mv /tmp/SHA256SUMS-novo.txt SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          gh release upload v1.1.17 SHA256SUMS.txt --clobber
+          python3 - "$APK_SHA" "$APK_SIZE" <<'PY'
+          import pathlib, re, sys
+          sha, size = sys.argv[1], sys.argv[2]
+          p = pathlib.Path('README.md')
+          s = p.read_text(encoding='utf-8')
+          s = re.sub(r'Ben10-Aniquilargh-Android-v1\.1\.17-build\d+\.apk', 'Ben10-Aniquilargh-Android-v1.1.17-build1169.apk', s)
+          s = re.sub(r'build\d+\.apk', 'build1169.apk', s)
+          s = re.sub(r'(`[^`]*Ben10-Aniquilargh-Android-v1\.1\.17-build1169\.apk`[^\n]*?\|\s*)[0-9]+(\s*\|\s*`)[0-9a-f]{64}(`)', r'\g<1>' + size + r'\g<2>' + sha + r'\g<3>', s)
+          p.write_text(s, encoding='utf-8')
+          PY
+          grep -n "build1169\|$APK_SHA" README.md || true
+          if ! git diff --quiet -- README.md; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add README.md
+            git commit -m "readme-build1169"
+            git push
+          fi
+      - name: Publicar manifesto por ultimo
+        run: |
+          set -euo pipefail
+          gh release upload v1.1.17 manifesto-mobile.json --clobber
+          gh release view v1.1.17 --json assets --jq '.assets[] | [.name, .size, .digest] | @tsv'
+          curl -fL "https://github.com/${GITHUB_REPOSITORY}/releases/download/v1.1.17/manifesto-mobile.json" -o /tmp/manifesto-publicado.json
+          python3 -m json.tool /tmp/manifesto-publicado.json
+          grep -q "build1169" /tmp/manifesto-publicado.json

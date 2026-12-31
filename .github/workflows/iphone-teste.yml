@@ -18,11 +18,11 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Baixar pacote PWA v1168
+      - name: Baixar pacote PWA v1169
         run: |
-          curl -fL --retry 3 -o pwa.zip.part00 "https://muse.ai/files/1443503048857120/1531741688889883/fg6udf415avxe15cp1forhen/pwa-v1168-hospedagem.zip.part00"
-          curl -fL --retry 3 -o pwa.zip.part01 "https://muse.ai/files/1443503048857120/5793464170900359/udvisc6k3nhn9t6i1s5hy606/pwa-v1168-hospedagem.zip.part01"
-          curl -fL --retry 3 -o pwa.zip.part02 "https://muse.ai/files/1443503048857120/1531346432255871/2o9bnnq9hwa7hdde5t2fe73x/pwa-v1168-hospedagem.zip.part02"
+          curl -fL --retry 3 -o pwa.zip.part00 "https://muse.ai/files/1443503048857120/2875362276199364/3aa1qyzbo5l5q1o8bwn9ep0w/pwa-v1169-hospedagem.zip.part00"
+          curl -fL --retry 3 -o pwa.zip.part01 "https://muse.ai/files/1443503048857120/1207641802241311/pkun96s7uyng9wizk62qwzyu/pwa-v1169-hospedagem.zip.part01"
+          curl -fL --retry 3 -o pwa.zip.part02 "https://muse.ai/files/1443503048857120/1777676073956807/3bbpbov4oh34iccwv4pe4s5c/pwa-v1169-hospedagem.zip.part02"
           cat pwa.zip.part00 pwa.zip.part01 pwa.zip.part02 > pwa.zip
           ls -lh pwa.zip.part00 pwa.zip.part01 pwa.zip.part02 pwa.zip
           sha256sum pwa.zip.part00 pwa.zip.part01 pwa.zip.part02 pwa.zip
@@ -31,7 +31,7 @@ jobs:
           unzip -q pwa.zip -d site
           find site -maxdepth 2 -type f | sort | head -100
           test -f site/index.html
-          grep -R -l "1168" site/index.html site/*.js site/*.json 2>/dev/null | head -20 || true
+          grep -R -l "1169" site/index.html site/*.js site/*.json 2>/dev/null | head -20 || true
       - name: Configurar Pages
         uses: actions/configure-pages@v5
       - name: Enviar artefato Pages

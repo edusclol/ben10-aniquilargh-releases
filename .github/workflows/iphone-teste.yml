@@ -20,10 +20,10 @@ jobs:
     steps:
       - name: Baixar pacote PWA
         run: |
-          curl -fL --retry 3 -o pwa.zip.part00 "https://muse.ai/files/1443503048857120/1761719822181054/iy76culbgu4fmdohm4myi98f/pwa-v1164-hospedagem.zip.part00"
-          curl -fL --retry 3 -o pwa.zip.part01 "https://muse.ai/files/1443503048857120/1147114678325167/pvifzgnaz1u2tbouh6ny0e0w/pwa-v1164-hospedagem.zip.part01"
+          curl -fL --retry 3 -o pwa.zip.part00 "https://muse.ai/files/1443503048857120/1785631032893131/qxtj5oxxv7zpuj10z4cghrlc/pwa-v1165-hospedagem.zip.part00"
+          curl -fL --retry 3 -o pwa.zip.part01 "https://muse.ai/files/1443503048857120/1858052792102060/39kgwd6u82g8jt1rhitq86jj/pwa-v1165-hospedagem.zip.part01"
           cat pwa.zip.part00 pwa.zip.part01 > pwa.zip
-          curl -fL --retry 3 -o SHA256SUMS.txt "https://muse.ai/files/1443503048857120/1430986752237933/6k4ro3nfvcl9f7se19yne1yj/SHA256SUMS.txt"
+          curl -fL --retry 3 -o SHA256SUMS.txt "https://muse.ai/files/1443503048857120/4226246274174927/fi0601v34zqaeyyry3aaf540/SHA256SUMS.txt"
           cat SHA256SUMS.txt
           ls -lh pwa.zip.part00 pwa.zip.part01 pwa.zip
           sha256sum pwa.zip.part00 pwa.zip.part01 pwa.zip
@@ -34,26 +34,22 @@ jobs:
             p=line.split()
             if len(p)>=2:
               sums[pathlib.Path(p[-1].lstrip('*')).name]=p[0].lower()
-          print('sums', sums)
-          for local,names in [('pwa.zip.part00',['pwa-v1164-hospedagem.zip.part00','pwa.zip.part00']),('pwa.zip.part01',['pwa-v1164-hospedagem.zip.part01','pwa.zip.part01']),('pwa.zip',['pwa-v1164-hospedagem.zip','pwa.zip'])]:
-            h=hashlib.sha256(open(local,'rb').read()).hexdigest()
-            print(local,h)
-            exp=next((sums[n] for n in names if n in sums),None)
-            if exp and exp!=h:
-              raise SystemExit(f'SHA mismatch {local}: {h} != {exp}')
+          print('SHA esperado PWA:', sums.get('pwa-v1165-hospedagem.zip'))
+          got=hashlib.sha256(open('pwa.zip','rb').read()).hexdigest()
+          print('SHA remontado PWA:', got)
+          assert sums.get('pwa-v1165-hospedagem.zip')==got, 'SHA da PWA divergente'
           PY
-          rm -rf _site pwa-extract
-          mkdir -p _site pwa-extract
-          unzip -q pwa.zip -d pwa-extract
-          echo "arquivos:"; find pwa-extract -maxdepth 3 -type f | head -50
-          src=$(dirname "$(find pwa-extract -name index.html | head -1)")
-          echo "raiz do site: $src"
-          cp -a "$src"/. _site/
-          touch _site/.nojekyll
-          ls -la _site | head -30
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - name: Extrair PWA
+        run: |
+          mkdir -p site
+          unzip -q pwa.zip -d site
+          ls -la site
+      - name: Configurar Pages
+        uses: actions/configure-pages@v5
+      - name: Enviar artefato Pages
+        uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
-      - id: deployment
+          path: site
+      - name: Publicar no Pages
+        id: deployment
         uses: actions/deploy-pages@v4

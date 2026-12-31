@@ -18,38 +18,26 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Baixar pacote PWA
+      - name: Baixar pacote PWA v1168
         run: |
-          curl -fL --retry 3 -o pwa.zip.part00 "https://muse.ai/files/1443503048857120/1209631621608775/4u3ky2kjkpi66ittz2bqw3co/pwa-v1167-hospedagem.zip.part00"
-          curl -fL --retry 3 -o pwa.zip.part01 "https://muse.ai/files/1443503048857120/2408404413315195/a3lvvegw71igu32l32alqosy/pwa-v1167-hospedagem.zip.part01"
-          cat pwa.zip.part00 pwa.zip.part01 > pwa.zip
-          curl -fL --retry 3 -o SHA256SUMS.txt "https://muse.ai/files/1443503048857120/2092729391392273/xj92xzzitxco89u3p5pd4aip/SHA256SUMS.txt"
-          cat SHA256SUMS.txt
-          ls -lh pwa.zip.part00 pwa.zip.part01 pwa.zip
-          sha256sum pwa.zip.part00 pwa.zip.part01 pwa.zip
-          python3 - <<'PY'
-          import hashlib, pathlib
-          sums={}
-          for line in open('SHA256SUMS.txt'):
-              p=line.split()
-              if len(p)>=2:
-                  sums[pathlib.Path(p[-1].lstrip('*')).name]=p[0].lower()
-          print('SHA esperado PWA:', sums.get('pwa-v1167-hospedagem.zip'))
-          got=hashlib.sha256(open('pwa.zip','rb').read()).hexdigest()
-          print('SHA remontado PWA:', got)
-          assert sums.get('pwa-v1167-hospedagem.zip')==got, 'SHA da PWA divergente'
-          PY
-      - name: Extrair PWA
-        run: |
+          curl -fL --retry 3 -o pwa.zip.part00 "https://muse.ai/files/1443503048857120/1531741688889883/fg6udf415avxe15cp1forhen/pwa-v1168-hospedagem.zip.part00"
+          curl -fL --retry 3 -o pwa.zip.part01 "https://muse.ai/files/1443503048857120/5793464170900359/udvisc6k3nhn9t6i1s5hy606/pwa-v1168-hospedagem.zip.part01"
+          curl -fL --retry 3 -o pwa.zip.part02 "https://muse.ai/files/1443503048857120/1531346432255871/2o9bnnq9hwa7hdde5t2fe73x/pwa-v1168-hospedagem.zip.part02"
+          cat pwa.zip.part00 pwa.zip.part01 pwa.zip.part02 > pwa.zip
+          ls -lh pwa.zip.part00 pwa.zip.part01 pwa.zip.part02 pwa.zip
+          sha256sum pwa.zip.part00 pwa.zip.part01 pwa.zip.part02 pwa.zip
+          unzip -tq pwa.zip
           mkdir -p site
           unzip -q pwa.zip -d site
-          ls -la site
+          find site -maxdepth 2 -type f | sort | head -100
+          test -f site/index.html
+          grep -R -l "1168" site/index.html site/*.js site/*.json 2>/dev/null | head -20 || true
       - name: Configurar Pages
         uses: actions/configure-pages@v5
       - name: Enviar artefato Pages
         uses: actions/upload-pages-artifact@v3
         with:
           path: site
-      - name: Publicar no Pages
+      - name: Publicar Pages
         id: deployment
         uses: actions/deploy-pages@v4

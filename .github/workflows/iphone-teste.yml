@@ -20,10 +20,10 @@ jobs:
     steps:
       - name: Baixar pacote PWA
         run: |
-          curl -fL --retry 3 -o pwa.zip.part00 "https://muse.ai/files/1443503048857120/1518959770202495/q5lsa20gkonoro0vifsfol06/pwa-v1162-hospedagem.zip.part00"
-          curl -fL --retry 3 -o pwa.zip.part01 "https://muse.ai/files/1443503048857120/1709307887237654/gtmsla3f9f8i9gu7qke0e6uo/pwa-v1162-hospedagem.zip.part01"
+          curl -fL --retry 3 -o pwa.zip.part00 "https://muse.ai/files/1443503048857120/1996158554683407/i679lsa1c0oimz8630p2ndm7/pwa-v1163-hospedagem.zip.part00"
+          curl -fL --retry 3 -o pwa.zip.part01 "https://muse.ai/files/1443503048857120/1505185291591431/fq6wzhz329ebsd8gik0fxq4i/pwa-v1163-hospedagem.zip.part01"
           cat pwa.zip.part00 pwa.zip.part01 > pwa.zip
-          curl -fL --retry 3 -o SHA256SUMS.txt "https://muse.ai/files/1443503048857120/2352336362290354/7to7d2a9mzk40rtxfses0pya/SHA256SUMS.txt"
+          curl -fL --retry 3 -o SHA256SUMS.txt "https://muse.ai/files/1443503048857120/1224194677232139/fc03zbsh45y4khrbvufesh5u/SHA256SUMS.txt"
           cat SHA256SUMS.txt
           ls -lh pwa.zip.part00 pwa.zip.part01 pwa.zip
           sha256sum pwa.zip.part00 pwa.zip.part01 pwa.zip
@@ -31,16 +31,16 @@ jobs:
           import hashlib, pathlib
           sums={}
           for line in open('SHA256SUMS.txt'):
-              p=line.split()
-              if len(p)>=2:
-                  sums[pathlib.Path(p[-1].lstrip('*')).name]=p[0].lower()
+            p=line.split()
+            if len(p)>=2:
+              sums[pathlib.Path(p[-1].lstrip('*')).name]=p[0].lower()
           print('sums', sums)
-          for local,names in [('pwa.zip.part00',['pwa-v1162-hospedagem.zip.part00','pwa.zip.part00']),('pwa.zip.part01',['pwa-v1162-hospedagem.zip.part01','pwa.zip.part01']),('pwa.zip',['pwa-v1162-hospedagem.zip','pwa.zip'])]:
-              h=hashlib.sha256(open(local,'rb').read()).hexdigest()
-              print(local,h)
-              exp=next((sums[n] for n in names if n in sums),None)
-              if exp and exp!=h:
-                  raise SystemExit(f'SHA mismatch {local}: {h} != {exp}')
+          for local,names in [('pwa.zip.part00',['pwa-v1163-hospedagem.zip.part00','pwa.zip.part00']),('pwa.zip.part01',['pwa-v1163-hospedagem.zip.part01','pwa.zip.part01']),('pwa.zip',['pwa-v1163-hospedagem.zip','pwa.zip'])]:
+            h=hashlib.sha256(open(local,'rb').read()).hexdigest()
+            print(local,h)
+            exp=next((sums[n] for n in names if n in sums),None)
+            if exp and exp!=h:
+              raise SystemExit(f'SHA mismatch {local}: {h} != {exp}')
           PY
           rm -rf _site pwa-extract
           mkdir -p _site pwa-extract

@@ -36,8 +36,8 @@ jobs:
           assert sums.get(name)==got, 'SHA do APK divergente'
           m=json.load(open('/tmp/mobile/manifesto-mobile.json'))
           print(m)
-          assert m.get('build')==1165
-          assert m.get('apk_sha256')==got
+          assert m.get('mobile',{}).get('build')==1165
+          assert m.get('mobile',{}).get('androidSha256')==got
           PY
       - name: Publicar APK e SHA
         env:

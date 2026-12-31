@@ -1,0 +1,52 @@
+name: Publicar mobile temp
+on:
+  push:
+    paths:
+      - '.github/workflows/publicar-mobile-temp.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remontar APK partes
+        run: |
+          set -e
+          curl -fL --retry 3 -o apk.part00 "https://muse.ai/files/1443503048857120/4690821254572656/zqp1pd1wkm1opaenxtomzr9e/Ben10-Aniquilargh-Android-v1.1.17-build1164.apk.part00"
+          curl -fL --retry 3 -o apk.part01 "https://muse.ai/files/1443503048857120/1196015659834411/b6i6egao4m9u8btfgkgaj0o1/Ben10-Aniquilargh-Android-v1.1.17-build1164.apk.part01"
+          curl -fL --retry 3 -o apk.part02 "https://muse.ai/files/1443503048857120/1146160988184139/7u5bmxnkm0icbajk530gehu6/Ben10-Aniquilargh-Android-v1.1.17-build1164.apk.part02"
+          cat apk.part00 apk.part01 apk.part02 > Ben10-Aniquilargh-Android-v1.1.17-build1164.apk
+          ls -lh apk.part00 apk.part01 apk.part02 Ben10-Aniquilargh-Android-v1.1.17-build1164.apk
+          sha256sum apk.part00 apk.part01 apk.part02 Ben10-Aniquilargh-Android-v1.1.17-build1164.apk
+          unzip -t Ben10-Aniquilargh-Android-v1.1.17-build1164.apk | tail -5
+      - name: Conferir SHA
+        run: |
+          set -e
+          curl -fL --retry 3 -o SHA256SUMS.txt "https://muse.ai/files/1443503048857120/1430986752237933/6k4ro3nfvcl9f7se19yne1yj/SHA256SUMS.txt"
+          cat SHA256SUMS.txt
+          grep 'Ben10-Aniquilargh-Android-v1.1.17-build1164.apk' SHA256SUMS.txt > apk.sha
+          sha256sum -c apk.sha
+      - name: Publicar APK release
+        run: gh release upload v1.1.17 Ben10-Aniquilargh-Android-v1.1.17-build1164.apk --clobber
+      - name: Publicar SHA
+        run: gh release upload v1.1.17 SHA256SUMS.txt --clobber
+      - name: Publicar manifesto por último
+        run: |
+          set -e
+          curl -fL --retry 3 -o manifesto-mobile.json "https://muse.ai/files/1443503048857120/1979350496369944/xdtky234fnxck43r45jk62rn/manifesto-mobile.json"
+          cat manifesto-mobile.json
+          gh release upload v1.1.17 manifesto-mobile.json --clobber
+      - name: Atualizar README
+        run: |
+          set -e
+          sed -i 's/build1163/build1164/g; s/Android 1.1.17 (1163)/Android 1.1.17 (1164)/g' README.md
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add README.md
+          git diff --cached --stat
+          git commit -m 'README build1164' || echo 'sem mudanca'
+          git push

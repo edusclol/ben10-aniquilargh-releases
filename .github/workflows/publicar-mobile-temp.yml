@@ -1,0 +1,119 @@
+name: Publicar mobile v1172 temp
+on:
+  push:
+    paths:
+      - '.github/workflows/publicar-mobile-temp.yml'
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+  actions: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar e remontar APK build1172
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 -o apk.part00 "https://muse.ai/files/1443503048857120/2405774170181562/i0vf816f3b90hjla5ggq42wg/Ben10-Aniquilargh-Android-v1.1.17-build1172.apk.part00"
+          curl -fL --retry 3 -o apk.part01 "https://muse.ai/files/1443503048857120/2429803514512799/6p82isbqgwf4lr9b172o81me/Ben10-Aniquilargh-Android-v1.1.17-build1172.apk.part01"
+          curl -fL --retry 3 -o apk.part02 "https://muse.ai/files/1443503048857120/1734757324988217/tmzgu47h5iffaetu38qvs21t/Ben10-Aniquilargh-Android-v1.1.17-build1172.apk.part02"
+          cat apk.part00 apk.part01 apk.part02 > Ben10-Aniquilargh-Android-v1.1.17-build1172.apk
+          cat > manifesto-mobile.json <<'MANIFESTO'
+          {
+            "versao": "1.1.17",
+            "notas": "Animacoes leva 2 (toast, toggle, abas pilula, bloqueado treme, troca de tela, moedas voando, contador) + torneios: nomes PT, ENTRAR cinza no bloqueado, motivo com torneio atual",
+            "publicadoEm": "2026-12-31T16:47:44+00:00",
+            "mobile": {
+              "versaoMinima": "1.1.17",
+              "build": 1172,
+              "buildMinimo": 1172,
+              "protocoloCombate": "20261230-165-elementos-golpe-canonico",
+              "androidApk": "https://github.com/edusclol/ben10-aniquilargh-releases/releases/download/v1.1.17/Ben10-Aniquilargh-Android-v1.1.17-build1172.apk",
+              "androidSha256": "f962e94bc8feb684b35dec2fb3106ebc805fa01144e8e8397d3611525a8d7efd",
+              "androidTamanhoBytes": 138951657,
+              "androidVersionCode": 1172
+            }
+          }
+          MANIFESTO
+          echo "1996928195076e68b6f6c0e8a9da1b7b2403140aa58a9b52548b0c3149037588  apk.part00" | sha256sum -c -
+          echo "90212b2c47d1f65af3ff3bc224d7f843bf5ac778a52b1d6f929bcb4a3c1fea1a  apk.part01" | sha256sum -c -
+          echo "fb2e8660f1c8a0b9dc7624d9da797c03f630c8d9fa54e81d1bbc1572b445a8cf  apk.part02" | sha256sum -c -
+          echo "f962e94bc8feb684b35dec2fb3106ebc805fa01144e8e8397d3611525a8d7efd  Ben10-Aniquilargh-Android-v1.1.17-build1172.apk" | sha256sum -c -
+          echo "43c514e7c6272657134a385a7dba0a15dd0dda1c6f4689518bd72a61e0582873  manifesto-mobile.json" | sha256sum -c -
+          python3 -m json.tool manifesto-mobile.json
+          grep -q "build1172" manifesto-mobile.json
+          unzip -tq Ben10-Aniquilargh-Android-v1.1.17-build1172.apk
+      - name: Publicar APK e limpar antigos
+        run: |
+          set -euo pipefail
+          gh release upload v1.1.17 Ben10-Aniquilargh-Android-v1.1.17-build1172.apk --clobber
+          gh release view v1.1.17 --json assets --jq '.assets[] | select(.name | test("^Ben10-Aniquilargh-Android-.*\\.apk$")) | select(.name != "Ben10-Aniquilargh-Android-v1.1.17-build1172.apk") | .name' > /tmp/apks-antigos.txt
+          cat /tmp/apks-antigos.txt
+          while IFS= read -r asset; do
+            [ -n "$asset" ] || continue
+            echo "Apagando APK antigo: $asset"
+            gh release delete-asset v1.1.17 "$asset" --yes
+          done < /tmp/apks-antigos.txt
+          gh release view v1.1.17 --json assets --jq '.assets[] | [.name, .size, .digest] | @tsv'
+      - name: Baixar e remontar PWA v1172
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 -o pwa.zip.part00 "https://muse.ai/files/1443503048857120/1219179907656144/fpc7ojuunv9kfium47jzpvhj/pwa-v1172-hospedagem.zip.part00"
+          curl -fL --retry 3 -o pwa.zip.part01 "https://muse.ai/files/1443503048857120/1209161478715031/smbm25ijjbhtndkfv9c5uquv/pwa-v1172-hospedagem.zip.part01"
+          curl -fL --retry 3 -o pwa.zip.part02 "https://muse.ai/files/1443503048857120/1826753801764915/xvelkc6x1jlwfxey9dmjgr0p/pwa-v1172-hospedagem.zip.part02"
+          cat pwa.zip.part00 pwa.zip.part01 pwa.zip.part02 > pwa.zip
+          echo "158a40b9d15a910be4050f74b6ed328fc8b367175bcc7cd5e1a4a42aa1e30c9f  pwa.zip.part00" | sha256sum -c -
+          echo "83ef355df64ce3930124a1295421bba17cf3d336f835d92cca0b61106e8eb43c  pwa.zip.part01" | sha256sum -c -
+          echo "c7747bda569ece7dcb2143b54c06dde3dcef0825e4de78e7709b62dc17420941  pwa.zip.part02" | sha256sum -c -
+          echo "d524dd1c110fffa3262c5f417fa287c452d87ed4fae19e560f66257999fb3e99  pwa.zip" | sha256sum -c -
+          unzip -tq pwa.zip
+          mkdir -p site
+          unzip -q pwa.zip -d site
+          test -f site/index.html
+          test -f site/manifesto-mobile.json
+          grep -q "build1172" site/manifesto-mobile.json
+      - name: Configurar Pages
+        uses: actions/configure-pages@v5
+      - name: Enviar artefato Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - name: Publicar Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Atualizar README para build1172
+        run: |
+          set -euo pipefail
+          gh release download v1.1.17 --pattern 'SHA256SUMS.txt' --output /tmp/SHA256SUMS.txt --clobber || true
+          APK_SHA=$(sha256sum Ben10-Aniquilargh-Android-v1.1.17-build1172.apk | awk '{print $1}')
+          APK_SIZE=$(stat -c%s Ben10-Aniquilargh-Android-v1.1.17-build1172.apk)
+          echo "$APK_SHA  Ben10-Aniquilargh-Android-v1.1.17-build1172.apk" > /tmp/linha.txt
+          if [ -f /tmp/SHA256SUMS.txt ]; then grep -v 'Ben10-Aniquilargh-Android-' /tmp/SHA256SUMS.txt > /tmp/SHA256SUMS-novo.txt || true; else : > /tmp/SHA256SUMS-novo.txt; fi
+          cat /tmp/linha.txt >> /tmp/SHA256SUMS-novo.txt
+          mv /tmp/SHA256SUMS-novo.txt SHA256SUMS.txt
+          gh release upload v1.1.17 SHA256SUMS.txt --clobber
+          python3 - "$APK_SHA" "$APK_SIZE" <<'PY'
+          import pathlib, re, sys
+          sha, size = sys.argv[1], sys.argv[2]
+          p = pathlib.Path('README.md'); s = p.read_text(encoding='utf-8')
+          s = re.sub(r'Ben10-Aniquilargh-Android-v1\.1\.17-build\d+\.apk', 'Ben10-Aniquilargh-Android-v1.1.17-build1172.apk', s)
+          s = re.sub(r'build\d+\.apk', 'build1172.apk', s)
+          p.write_text(s, encoding='utf-8')
+          PY
+          if ! git diff --quiet -- README.md; then git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"; git add README.md; git commit -m "readme-build1172"; git push; fi
+      - name: Publicar manifesto por ultimo
+        run: |
+          set -euo pipefail
+          gh release upload v1.1.17 manifesto-mobile.json --clobber
+          curl -fL "https://github.com/${GITHUB_REPOSITORY}/releases/download/v1.1.17/manifesto-mobile.json" -o /tmp/manifesto-publicado.json
+          grep -q "build1172" /tmp/manifesto-publicado.json

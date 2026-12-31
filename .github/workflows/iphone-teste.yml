@@ -20,10 +20,10 @@ jobs:
     steps:
       - name: Baixar pacote PWA
         run: |
-          curl -fL --retry 3 -o pwa.zip.part00 "https://muse.ai/files/1443503048857120/1996158554683407/i679lsa1c0oimz8630p2ndm7/pwa-v1163-hospedagem.zip.part00"
-          curl -fL --retry 3 -o pwa.zip.part01 "https://muse.ai/files/1443503048857120/1505185291591431/fq6wzhz329ebsd8gik0fxq4i/pwa-v1163-hospedagem.zip.part01"
+          curl -fL --retry 3 -o pwa.zip.part00 "https://muse.ai/files/1443503048857120/1761719822181054/iy76culbgu4fmdohm4myi98f/pwa-v1164-hospedagem.zip.part00"
+          curl -fL --retry 3 -o pwa.zip.part01 "https://muse.ai/files/1443503048857120/1147114678325167/pvifzgnaz1u2tbouh6ny0e0w/pwa-v1164-hospedagem.zip.part01"
           cat pwa.zip.part00 pwa.zip.part01 > pwa.zip
-          curl -fL --retry 3 -o SHA256SUMS.txt "https://muse.ai/files/1443503048857120/1224194677232139/fc03zbsh45y4khrbvufesh5u/SHA256SUMS.txt"
+          curl -fL --retry 3 -o SHA256SUMS.txt "https://muse.ai/files/1443503048857120/1430986752237933/6k4ro3nfvcl9f7se19yne1yj/SHA256SUMS.txt"
           cat SHA256SUMS.txt
           ls -lh pwa.zip.part00 pwa.zip.part01 pwa.zip
           sha256sum pwa.zip.part00 pwa.zip.part01 pwa.zip
@@ -35,7 +35,7 @@ jobs:
             if len(p)>=2:
               sums[pathlib.Path(p[-1].lstrip('*')).name]=p[0].lower()
           print('sums', sums)
-          for local,names in [('pwa.zip.part00',['pwa-v1163-hospedagem.zip.part00','pwa.zip.part00']),('pwa.zip.part01',['pwa-v1163-hospedagem.zip.part01','pwa.zip.part01']),('pwa.zip',['pwa-v1163-hospedagem.zip','pwa.zip'])]:
+          for local,names in [('pwa.zip.part00',['pwa-v1164-hospedagem.zip.part00','pwa.zip.part00']),('pwa.zip.part01',['pwa-v1164-hospedagem.zip.part01','pwa.zip.part01']),('pwa.zip',['pwa-v1164-hospedagem.zip','pwa.zip'])]:
             h=hashlib.sha256(open(local,'rb').read()).hexdigest()
             print(local,h)
             exp=next((sums[n] for n in names if n in sums),None)
